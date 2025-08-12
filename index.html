@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HRA Exemption Calculator — Oneness Compliance</title>
+
+  <style>
+    /* Simple, modern styles inspired by the original component */
+    :root{
+      --bg1:#eff6ff; --bg2:#eef2ff;
+      --primary:#0f62a8; --accent:#6f42c1; --muted:#6b7280;
+      --card:#ffffff;
+    }
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+    body{background:linear-gradient(180deg,var(--bg1),var(--bg2));color:#0b2440;padding:18px;display:flex;align-items:flex-start;justify-content:center;}
+    .wrap{max-width:980px;width:100%;}
+
+    .header{background:linear-gradient(90deg,#0f62a8,#6f42c1);color:#fff;padding:18px;border-radius:12px;display:flex;gap:16px;align-items:center;box-shadow:0 8px 30px rgba(11,30,66,0.08)}
+    .header img{height:56px;width:auto;border-radius:8px;background:#fff;padding:6px}
+    .header h1{margin:0;font-size:20px}
+    .header p{margin:2px 0 0;font-size:13px;opacity:0.95}
+
+    .card{background:var(--card);padding:18px;border-radius:12px;margin-top:14px;box-shadow:0 8px 30px rgba(11,30,66,0.06)}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    @media (max-width:780px){ .grid{grid-template-columns:1fr} .header{flex-direction:row} .header img{height:48px}}
+
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input[type="number"], select{width:100%;padding:10px;border-radius:8px;border:1px solid #e6edf6;font-size:15px;outline:none}
+    input[type="number"]:focus, select:focus{box-shadow:0 6px 18px rgba(14,136,255,0.12);border-color:#cfe1ff}
+
+    .actions{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+    .btn{padding:10px 14px;border-radius:9px;border:0;cursor:pointer;font-weight:600;background:linear-gradient(90deg,#0f62a8,#6f42c1);color:#fff}
+    .btn.secondary{background:transparent;color:var(--primary);border:1px solid rgba(11,58,115,0.08)}
+
+    .alert{background:#fff3f0;border:1px solid #ffd9d3;padding:10px;border-radius:8px;color:#7a2b1f;margin-top:10px}
+    .result{margin-top:16px;border-top:1px dashed #e6edf6;padding-top:12px}
+    .result-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .result-grid .label{color:var(--muted);font-size:13px}
+    .result-grid .value{text-align:right;font-weight:700}
+    .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+    .card-small{padding:12px;border-radius:10px;background:#f3faf9;border:1px solid #e6f3ec}
+    .card-small.orange{background:#fff7f0;border-color:#fde3cd}
+    .breakdown{margin-top:12px}
+    .row-flex{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;background:#f5f8ff;border:1px solid #e9f0ff;margin-bottom:8px}
+    .note{font-size:13px;color:var(--muted);margin-top:10px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header" role="banner">
+      <!-- Place a file named logo.jpg in same folder for logo to appear -->
+      <img src="logo.jpg" alt="Logo (optional)" onerror="this.style.display='none'">
+      <div>
+        <h1>HRA Exemption Calculator</h1>
+        <p>Section 10(13A) — Income Tax Act, 1961</p>
+      </div>
+    </header>
+
+    <main class="card" role="main" aria-live="polite">
+      <div style="display:flex;gap:14px;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-weight:700">Calculate Your HRA Exemption</div>
+        <div style="color:var(--muted);font-size:13px">Annualizes monthly inputs automatically if selected</div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="salaryFrequency">Salary Frequency</label>
+          <select id="salaryFrequency">
+            <option value="monthly">Monthly</option>
+            <option value="annual">Annual</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="basicSalary">Basic Salary</label>
+          <input id="basicSalary" type="number" placeholder="0">
+        </div>
+
+        <div>
+          <label for="dearnessAllowance">Dearness Allowance (optional)</label>
+          <input id="dearnessAllowance" type="number" placeholder="0">
+        </div>
+
+        <div>
+          <label for="hraReceived">HRA Received</label>
+          <input id="hraReceived" type="number" placeholder="0">
+        </div>
+
+        <div>
+          <label for="rentPaid">Rent Paid</label>
+          <input id="rentPaid" type="number" placeholder="0">
+        </div>
+
+        <div>
+          <label for="city">City of Residence</label>
+          <select id="city">
+            <option value="">Select city</option>
+            <option value="Delhi">Delhi (Metro)</option>
+            <option value="Mumbai">Mumbai (Metro)</option>
+            <option value="Kolkata">Kolkata (Metro)</option>
+            <option value="Chennai">Chennai (Metro)</option>
+            <option value="Bangalore">Bangalore (Non-Metro)</option>
+            <option value="Hyderabad">Hyderabad (Non-Metro)</option>
+            <option value="Pune">Pune (Non-Metro)</option>
+            <option value="Other">Other (Non-Metro)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="calculateBtn" class="btn">Calculate HRA Exemption</button>
+        <button id="resetBtn" class="btn secondary" type="button">Reset</button>
+      </div>
+
+      <div id="errors" aria-live="assertive"></div>
+
+      <section id="resultsArea" class="result" style="display:none">
+        <div class="result-grid" aria-hidden="false">
+          <div class="label">1. Actual HRA received (annual)</div><div id="r_actualhra" class="value">₹0</div>
+          <div class="label">2. Rent paid minus 10% of salary (annual)</div><div id="r_rent_minus_salary" class="value">₹0</div>
+          <div class="label">3. 50% (metro) / 40% (non-metro) of salary (annual)</div><div id="r_percent_salary" class="value">₹0</div>
+          <div class="label"><strong>HRA Exempt (minimum)</strong></div><div id="r_hra_exempt" class="value">₹0</div>
+          <div class="label"><strong>Taxable HRA (annual)</strong></div><div id="r_taxable_hra" class="value">₹0</div>
+        </div>
+
+        <div class="cards">
+          <div class="card-small">
+            <div style="font-weight:700">HRA Exemption</div>
+            <div id="card_exemption" style="font-size:20px;margin-top:8px">₹0</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:6px">Annual exemption</div>
+          </div>
+
+          <div class="card-small orange">
+            <div style="font-weight:700">Taxable HRA</div>
+            <div id="card_taxable" style="font-size:20px;margin-top:8px">₹0</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:6px">Annual taxable amount</div>
+          </div>
+        </div>
+
+        <div class="breakdown">
+          <div style="font-weight:700;margin-top:12px">Calculation Breakdown</div>
+
+          <div class="row-flex">
+            <div>Actual HRA received (annual)</div>
+            <div id="bd_actual" style="font-weight:700">₹0</div>
+          </div>
+
+          <div class="row-flex">
+            <div>Rent paid - 10% of salary (annual)</div>
+            <div id="bd_rent_minus" style="font-weight:700">₹0</div>
+          </div>
+
+          <div class="row-flex">
+            <div id="bd_pct_label">50% / 40% of salary</div>
+            <div id="bd_pct" style="font-weight:700">₹0</div>
+          </div>
+
+          <div style="margin-top:10px" class="note">
+            Notes:
+            <ul>
+              <li>Salary considered = Basic + DA (if DA forms part of salary).</li>
+              <li>Exemption = minimum of (1) Actual HRA received, (2) Rent paid - 10% of salary, (3) 50% (metro) or 40% (non-metro) of salary.</li>
+              <li>This is a guidance calculator — confirm with a tax advisor for filing.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // JavaScript: replicate the TSX logic in plain JS
+    const metroCities = ['Delhi','Mumbai','Kolkata','Chennai'];
+
+    function formatINR(num){
+      const n = Number(num) || 0;
+      // No decimal places (similar to TSX formatting)
+      return '₹' + n.toLocaleString('en-IN', {maximumFractionDigits:0});
+    }
+
+    function getInputs(){
+      return {
+        salaryFrequency: document.getElementById('salaryFrequency').value,
+        basicSalary: parseFloat(document.getElementById('basicSalary').value || 0),
+        dearnessAllowance: parseFloat(document.getElementById('dearnessAllowance').value || 0),
+        hraReceived: parseFloat(document.getElementById('hraReceived').value || 0),
+        rentPaid: parseFloat(document.getElementById('rentPaid').value || 0),
+        city: document.getElementById('city').value
+      };
+    }
+
+    function validate(inputs){
+      const errors = [];
+      if (!inputs.basicSalary || inputs.basicSalary <= 0) errors.push('Basic salary must be a positive number.');
+      if (inputs.dearnessAllowance < 0) errors.push('Dearness allowance cannot be negative.');
+      if (inputs.hraReceived < 0) errors.push('HRA received must be a non-negative number.');
+      if (!inputs.rentPaid || inputs.rentPaid <= 0) errors.push('Rent paid must be a positive number.');
+      if (!inputs.city) errors.push('Please select your city.');
+      return errors;
+    }
+
+    function calculate(inputs){
+      const multiplier = inputs.salaryFrequency === 'monthly' ? 12 : 1;
+      const annualBasic = inputs.basicSalary * multiplier;
+      const annualDA = inputs.dearnessAllowance * multiplier;
+      const annualHRA = inputs.hraReceived * multiplier;
+      const annualRent = inputs.rentPaid * multiplier;
+
+      const totalSalary = annualBasic + annualDA;
+
+      const option1 = annualHRA;
+      const option2 = Math.max(0, annualRent - (0.10 * totalSalary));
+      const isMetro = metroCities.includes(inputs.city);
+      const option3 = totalSalary * (isMetro ? 0.5 : 0.4);
+
+      const exemption = Math.max(0, Math.min(option1, option2, option3));
+      const taxable = Math.max(0, option1 - exemption);
+
+      return {
+        exemption, taxable, option1, option2, option3, totalSalary, annualBasic, annualDA
+      };
+    }
+
+    function showErrors(list){
+      const errorsDiv = document.getElementById('errors');
+      if (!list.length){
+        errorsDiv.innerHTML = '';
+        return;
+      }
+      let html = '<div class="alert"><strong>Please fix these:</strong><ul>';
+      for (const e of list) html += '<li>' + e + '</li>';
+      html += '</ul></div>';
+      errorsDiv.innerHTML = html;
+      // hide results when errors
+      document.getElementById('resultsArea').style.display = 'none';
+    }
+
+    function showResults(calc){
+      document.getElementById('resultsArea').style.display = 'block';
+      document.getElementById('r_actualhra').textContent = formatINR(calc.option1);
+      document.getElementById('r_rent_minus_salary').textContent = formatINR(Math.max(0, calc.option2));
+      document.getElementById('r_percent_salary').textContent = formatINR(calc.option3);
+      document.getElementById('r_hra_exempt').textContent = formatINR(calc.exemption);
+      document.getElementById('r_taxable_hra').textContent = formatINR(calc.taxable);
+
+      document.getElementById('card_exemption').textContent = formatINR(calc.exemption);
+      document.getElementById('card_taxable').textContent = formatINR(calc.taxable);
+
+      document.getElementById('bd_actual').textContent = formatINR(calc.option1);
+      document.getElementById('bd_rent_minus').textContent = formatINR(Math.max(0, calc.option2));
+      document.getElementById('bd_pct').textContent = formatINR(calc.option3);
+      const city = document.getElementById('city').value;
+      const pctLabel = metroCities.includes(city) ? '50% of salary (Metro)' : '40% of salary (Non-metro)';
+      document.getElementById('bd_pct_label').textContent = pctLabel;
+    }
+
+    document.getElementById('calculateBtn').addEventListener('click', () => {
+      const inputs = getInputs();
+      const errs = validate(inputs);
+      showErrors(errs);
+      if (errs.length) return;
+      const calc = calculate(inputs);
+      showResults(calc);
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      document.getElementById('salaryFrequency').value = 'monthly';
+      document.getElementById('basicSalary').value = '';
+      document.getElementById('dearnessAllowance').value = '';
+      document.getElementById('hraReceived').value = '';
+      document.getElementById('rentPaid').value = '';
+      document.getElementById('city').value = '';
+      document.getElementById('errors').innerHTML = '';
+      document.getElementById('resultsArea').style.display = 'none';
+    });
+  </script>
+</body>
+</html>
